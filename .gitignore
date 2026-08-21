@@ -3,6 +3,9 @@ bower_components/
 node_modules/
 .pulp-cache/
 output/
+dce-output/
+dist/
+bin/
 output-es/
 generated-docs/
 .psc-package/
