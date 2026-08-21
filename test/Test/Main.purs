@@ -9,6 +9,7 @@ import Effect.Aff (launchAff_)
 import Test.App.Codec as Codec
 import Test.App.Http as Http
 import Test.App.Log as Log
+import Test.Geo.BoundingBox as BoundingBox
 import Test.Geo.Coordinates as Coordinates
 import Test.OpenWeather as OpenWeather
 import Test.OpenWeather.Response as Response
@@ -23,6 +24,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
   Codec.spec
   Http.spec
   Coordinates.spec
+  BoundingBox.spec
   Units.spec
   Url.spec
   Response.spec
