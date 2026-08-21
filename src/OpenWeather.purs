@@ -1,35 +1,41 @@
 module OpenWeather
   ( WeatherError(..)
   , getWeather
+  , interpretResponse
   , printWeatherError
   ) where
 
 import Prelude
 
-import App.Monad (AppM)
-import Control.Monad.Reader (asks)
+import App.Env (OpenWeatherConfig)
+import App.Log (Logging)
+import App.Log as Log
+import Control.Monad.Reader (class MonadAsk)
 import Data.Argonaut.Parser (jsonParser)
 import Data.Bifunctor (lmap)
 import Data.Codec.Argonaut (JsonDecodeError)
 import Data.Codec.Argonaut as CA
 import Data.Either (Either(..))
+import Data.Generic.Rep (class Generic)
 import Data.HTTP.Method (Method(..))
-import Data.Maybe (Maybe(..))
-import Data.Number.Format (toString)
-import Data.Tuple (Tuple(..))
-import Effect.Aff.Class (liftAff)
+import Data.Log.Tag (TagSet, fromArray, intTag, numberTag, tag)
+import Data.Show.Generic (genericShow)
+import Effect.Aff.Class (class MonadAff, liftAff)
 import Fetch (fetch)
 import Geo.Coordinates (Coordinates, lat, lon)
 import OpenWeather.Response (CurrentWeather, currentWeatherCodec)
-import URI.Extra.QueryPairs as Query
-import URI.Query as URIQuery
+import OpenWeather.Url (weatherUrl)
 
--- | Error responses carry an entirely different shape to observations, so they
--- | are separated out by status before the codec ever sees the body.
 data WeatherError
   = RequestFailed Int String
   | MalformedJson String
   | UnexpectedPayload JsonDecodeError
+
+derive instance Eq WeatherError
+derive instance Generic WeatherError _
+
+instance Show WeatherError where
+  show = genericShow
 
 printWeatherError :: WeatherError -> String
 printWeatherError = case _ of
@@ -40,9 +46,28 @@ printWeatherError = case _ of
   UnexpectedPayload err ->
     "Unexpected OpenWeather payload: " <> CA.printJsonDecodeError err
 
-getWeather :: Coordinates -> AppM (Either WeatherError CurrentWeather)
+-- | Separates error responses from observations by status *before* the codec
+-- | runs. Error bodies carry an entirely different shape to observations, so
+-- | decoding one would report a decode failure rather than the status the API
+-- | actually returned.
+interpretResponse :: Int -> String -> Either WeatherError CurrentWeather
+interpretResponse status body
+  | status >= 200 && status < 300 = do
+      json <- lmap MalformedJson (jsonParser body)
+      lmap UnexpectedPayload (CA.decode currentWeatherCodec json)
+  | otherwise = Left (RequestFailed status body)
+
+getWeather
+  :: ∀ r m
+   . MonadAsk (Record (OpenWeatherConfig (Logging r))) m
+  => MonadAff m
+  => Coordinates
+  -> m (Either WeatherError CurrentWeather)
 getWeather coordinates = do
   url <- weatherUrl coordinates
+
+  -- The URL carries the API key, so the coordinate is logged instead.
+  Log.debug (coordinateTags coordinates) "requesting current weather"
 
   { status, text } <- liftAff $
     fetch url
@@ -50,32 +75,18 @@ getWeather coordinates = do
       , headers: { "Content-Type": "application/json" }
       }
 
-  body <- liftAff text
+  result <- interpretResponse status <$> liftAff text
 
-  pure $
-    if status >= 200 && status < 300 then decode body
-    else Left (RequestFailed status body)
+  case result of
+    Left err ->
+      Log.warn (intTag "status" status) (printWeatherError err)
+    Right current ->
+      Log.debug (tag "city" current.cityName) "decoded observation"
 
-  where
-  decode body = do
-    json <- lmap MalformedJson (jsonParser body)
-    lmap UnexpectedPayload (CA.decode currentWeatherCodec json)
+  pure result
 
-weatherUrl :: Coordinates -> AppM String
-weatherUrl coordinates = do
-  apiKey <- asks _.openWeatherApiKey
-  base <- asks _.openWeatherBaseUrl
-
-  pure $ base <> printQuery (query apiKey)
-
-  where
-  printQuery =
-    URIQuery.print <<< Query.print Query.keyFromString Query.valueFromString
-
-  query apiKey = Query.QueryPairs $ (map Just) <$> pathComponents apiKey
-
-  pathComponents apiKey =
-    [ Tuple "lat" (toString (lat coordinates))
-    , Tuple "lon" (toString (lon coordinates))
-    , Tuple "appid" apiKey
-    ]
+coordinateTags :: Coordinates -> TagSet
+coordinateTags coordinates = fromArray
+  [ numberTag "lat" (lat coordinates)
+  , numberTag "lon" (lon coordinates)
+  ]
