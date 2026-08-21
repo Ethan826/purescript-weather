@@ -8,7 +8,6 @@ import App.Env (loadEnv)
 import App.Monad (runApp)
 import Data.Either (Either(..))
 import Data.Maybe (Maybe, maybe)
-import Data.Number.Format (toString)
 import Dotenv (loadFile)
 import Effect (Effect)
 import Effect.Aff (launchAff_)
@@ -18,7 +17,7 @@ import Effect.Exception (throw)
 import Geo.Coordinates (Coordinates, mkCoordinates)
 import OpenWeather (getWeather, printWeatherError)
 import OpenWeather.Response (CurrentWeather, primaryCondition)
-import OpenWeather.Units (celsius)
+import OpenWeather.Units (display, fahrenheit)
 
 carrboro :: Maybe Coordinates
 carrboro = mkCoordinates
@@ -32,8 +31,7 @@ summarise current =
     <> ": "
     <> (primaryCondition current).description
     <> ", "
-    <> toString (celsius current.measurements.temp)
-    <> "C"
+    <> display (fahrenheit current.measurements.temp)
 
 main :: Effect Unit
 main = launchAff_ do
