@@ -34,9 +34,11 @@ nullable = CAR.optional <<< CAC.maybe
 
 -- | Collapses `nullable`'s two ways of saying "no value" into one.
 -- |
--- | Encoding is therefore lossy in one direction: both round-trip back out as
--- | an omitted key. Nothing downstream distinguishes them, and the API's own
--- | choice between the two is not consistent enough to preserve.
+-- | Encoding is therefore lossy in one direction: a field that was missing and
+-- | a field that was null both go back out as an explicit null. Nothing
+-- | downstream distinguishes them, and the API's own choice between the two is
+-- | not consistent enough to preserve — but it does mean a re-encoded METAR
+-- | carries keys the original omitted.
 present :: ∀ a. Maybe (Maybe a) -> Maybe a
 present = join
 
