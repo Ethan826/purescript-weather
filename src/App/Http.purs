@@ -2,7 +2,11 @@
 -- | shares: a status to interpret, a body that may not be JSON at all, and a
 -- | codec that describes only the success case.
 module App.Http
-  ( HttpError(..)
+  ( class MonadHttp
+  , HttpError(..)
+  , Response
+  , fetchResponse
+  , get
   , getJson
   , interpretJson
   , printHttpError
@@ -22,8 +26,24 @@ import Data.HTTP.Method (Method(..))
 import Data.Log.Tag (intTag)
 import Data.Show.Generic (genericShow)
 import Data.String as String
-import Effect.Aff.Class (class MonadAff, liftAff)
+import Effect.Aff (Aff)
 import Fetch (fetch)
+
+-- | A response reduced to the two things anything here reads from it. Headers
+-- | and the streaming body are deliberately absent: nothing needs them, and
+-- | leaving them out is what keeps a stub response a plain record.
+type Response =
+  { status :: Int
+  , body :: String
+  }
+
+-- | The ability to make a GET request.
+-- |
+-- | This is the seam between the application and the network. `getJson` and
+-- | everything above it are written against this class rather than against
+-- | `fetch`, so they can be run against canned responses without one.
+class Monad m <= MonadHttp m where
+  get :: String -> m Response
 
 data HttpError
   = RequestFailed Int String
@@ -76,22 +96,30 @@ interpretJson codec status body
 getJson
   :: ∀ r m a
    . LogM r m
-  => MonadAff m
+  => MonadHttp m
   => String
   -> JsonCodec a
   -> String
   -> m (Either HttpError a)
 getJson api codec url = do
-  { status, text } <- liftAff $
-    fetch url
-      { method: GET
-      , headers: { "Content-Type": "application/json" }
-      }
+  { status, body } <- get url
 
-  result <- interpretJson codec status <$> liftAff text
+  let result = interpretJson codec status body
 
   case result of
     Left err -> Log.warn (intTag "status" status) (printHttpError api err)
     Right _ -> Log.debug (intTag "status" status) "decoded response"
 
   pure result
+
+-- | The one adapter that actually reaches the network. Kept here beside the
+-- | class it satisfies, but not itself an instance: the instance belongs with
+-- | the monad the application runs in.
+fetchResponse :: String -> Aff Response
+fetchResponse url = do
+  { status, text } <- fetch url
+    { method: GET
+    , headers: { "Content-Type": "application/json" }
+    }
+  body <- text
+  pure { status, body }

@@ -8,14 +8,14 @@ module OpenWeather
 import Prelude
 
 import App.Env (OpenWeatherConfig)
-import App.Http (HttpError(..))
+import App.Http (class MonadHttp, HttpError(..))
+import Effect.Class (class MonadEffect)
 import App.Http as Http
 import App.Log (Logging)
 import App.Log as Log
 import Control.Monad.Reader (class MonadAsk)
 import Data.Either (Either(..))
 import Data.Log.Tag (TagSet, fromArray, numberTag, tag)
-import Effect.Aff.Class (class MonadAff)
 import Geo.Coordinates (Coordinates, lat, lon)
 import OpenWeather.Response (CurrentWeather, currentWeatherCodec)
 import OpenWeather.Url (weatherUrl)
@@ -36,7 +36,8 @@ interpretResponse = Http.interpretJson currentWeatherCodec
 getWeather
   :: ∀ r m
    . MonadAsk (Record (OpenWeatherConfig (Logging r))) m
-  => MonadAff m
+  => MonadEffect m
+  => MonadHttp m
   => Coordinates
   -> m (Either HttpError CurrentWeather)
 getWeather coordinates = do

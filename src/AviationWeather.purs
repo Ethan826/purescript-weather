@@ -9,7 +9,8 @@ module AviationWeather
 import Prelude
 
 import App.Env (AviationWeatherConfig)
-import App.Http (HttpError(..))
+import App.Http (class MonadHttp, HttpError(..))
+import Effect.Class (class MonadEffect)
 import App.Http as Http
 import App.Log (Logging)
 import App.Log as Log
@@ -24,7 +25,6 @@ import Data.Either (Either(..))
 import Data.Log.Tag (TagSet, intTag, tag)
 import Data.Maybe (Maybe)
 import Data.String as String
-import Effect.Aff.Class (class MonadAff)
 
 apiName :: String
 apiName = "AviationWeather"
@@ -43,7 +43,8 @@ type AviationEnv r = Record (AviationWeatherConfig (Logging r))
 getMetars
   :: ∀ r m
    . MonadAsk (AviationEnv r) m
-  => MonadAff m
+  => MonadEffect m
+  => MonadHttp m
   => { query :: StationQuery, hours :: Maybe Number }
   -> m (Either HttpError (Array Metar))
 getMetars request = do
@@ -61,7 +62,8 @@ getMetars request = do
 getTafs
   :: ∀ r m
    . MonadAsk (AviationEnv r) m
-  => MonadAff m
+  => MonadEffect m
+  => MonadHttp m
   => { query :: StationQuery }
   -> m (Either HttpError (Array Taf))
 getTafs request = do
@@ -84,7 +86,13 @@ noContentAsEmpty = case _ of
   Left (EmptyBody _) -> Right []
   other -> other
 
-logCount :: ∀ r m a. MonadAsk (AviationEnv r) m => MonadAff m => String -> Either HttpError (Array a) -> m Unit
+logCount
+  :: ∀ r m a
+   . MonadAsk (AviationEnv r) m
+  => MonadEffect m
+  => String
+  -> Either HttpError (Array a)
+  -> m Unit
 logCount subject = case _ of
   Left _ -> pure unit
   Right reports -> Log.debug (intTag "count" (Array.length reports)) ("decoded " <> subject)
