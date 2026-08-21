@@ -1,0 +1,41 @@
+package:
+  name: temp
+  dependencies:
+    - aff
+    - argonaut-core
+    - arrays
+    - bifunctors
+    - codec-argonaut
+    - console
+    - dotenv
+    - effect
+    - exceptions
+    - datetime
+    - either
+    - fetch
+    - filterable
+    - http-methods
+    - integers
+    - maybe
+    - newtype
+    - node-process
+    - numbers
+    - prelude
+    - transformers
+    - tuples
+    - uri
+  test:
+    main: Test.Main
+    dependencies:
+      - aff
+      - effect
+      - maybe
+      - numbers
+      - prelude
+      - quickcheck
+      - spec
+      - spec-quickcheck
+workspace:
+  packageSet:
+    registry: 20.0.3
+  extraPackages: {}
