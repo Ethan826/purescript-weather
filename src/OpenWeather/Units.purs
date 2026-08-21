@@ -1,9 +1,9 @@
 module OpenWeather.Units
   ( Kelvin(..)
-  , MetresPerSecond(..)
+  , MetersPerSecond(..)
   , celsius
   , kelvin
-  , metresPerSecond
+  , metersPerSecond
   , posixSeconds
   , secondsOffset
   ) where
@@ -36,15 +36,15 @@ celsius (Kelvin degrees) = degrees - 273.15
 kelvin :: JsonCodec Kelvin
 kelvin = CA.coercible "Kelvin" CA.number
 
-newtype MetresPerSecond = MetresPerSecond Number
+newtype MetersPerSecond = MetersPerSecond Number
 
-derive instance Newtype MetresPerSecond _
-derive newtype instance Eq MetresPerSecond
-derive newtype instance Ord MetresPerSecond
-derive newtype instance Show MetresPerSecond
+derive instance Newtype MetersPerSecond _
+derive newtype instance Eq MetersPerSecond
+derive newtype instance Ord MetersPerSecond
+derive newtype instance Show MetersPerSecond
 
-metresPerSecond :: JsonCodec MetresPerSecond
-metresPerSecond = CA.coercible "MetresPerSecond" CA.number
+metersPerSecond :: JsonCodec MetersPerSecond
+metersPerSecond = CA.coercible "MetersPerSecond" CA.number
 
 -- | `dt`, `sunrise` and `sunset` are Unix timestamps in *seconds*, not the
 -- | milliseconds JavaScript uses.

@@ -19,7 +19,7 @@ import Data.Number.Format (toString)
 import Data.Tuple (Tuple(..))
 import Effect.Aff.Class (liftAff)
 import Fetch (fetch)
-import Geo.Coordinates (Coordinates, lat, long)
+import Geo.Coordinates (Coordinates, lat, lon)
 import OpenWeather.Response (CurrentWeather, currentWeatherCodec)
 import URI.Extra.QueryPairs as Query
 import URI.Query as URIQuery
@@ -76,6 +76,6 @@ weatherUrl coordinates = do
 
   pathComponents apiKey =
     [ Tuple "lat" (toString (lat coordinates))
-    , Tuple "lon" (toString (long coordinates))
+    , Tuple "lon" (toString (lon coordinates))
     , Tuple "appid" apiKey
     ]

@@ -2,7 +2,7 @@ module Geo.Coordinates
   ( Coordinates
   , mkCoordinates
   , lat
-  , long
+  , lon
   ) where
 
 import Prelude
@@ -36,5 +36,5 @@ mkCoordinates = map Coordinates <<< maybeBool inRange
 lat :: Coordinates -> Number
 lat (Coordinates coordinates) = coordinates.lat
 
-long :: Coordinates -> Number
-long (Coordinates coordinates) = coordinates.long
+lon :: Coordinates -> Number
+lon (Coordinates coordinates) = coordinates.long

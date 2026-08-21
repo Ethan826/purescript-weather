@@ -19,8 +19,8 @@ import Data.Codec.Argonaut.Record as CAR
 import Data.DateTime (DateTime)
 import Data.Maybe (Maybe(..))
 import Data.Time.Duration (Seconds)
-import Geo.Coordinates (Coordinates, lat, long, mkCoordinates)
-import OpenWeather.Units (Kelvin, MetresPerSecond, kelvin, metresPerSecond, posixSeconds, secondsOffset)
+import Geo.Coordinates (Coordinates, lat, lon, mkCoordinates)
+import OpenWeather.Units (Kelvin, MetersPerSecond, kelvin, metersPerSecond, posixSeconds, secondsOffset)
 
 type CurrentWeather =
   { coordinates :: Coordinates
@@ -57,9 +57,9 @@ type Measurements =
   }
 
 type Wind =
-  { speed :: MetresPerSecond
+  { speed :: MetersPerSecond
   , degrees :: Int
-  , gust :: Maybe MetresPerSecond
+  , gust :: Maybe MetersPerSecond
   }
 
 type Precipitation =
@@ -136,7 +136,7 @@ coordinatesCodec = CA.prismaticCodec "Coordinates" mkCoordinates' toWire wireCod
   where
   wireCodec = CAR.object "Coordinates" { lat: CA.number, lon: CA.number }
   mkCoordinates' wire = mkCoordinates { lat: wire.lat, long: wire.lon }
-  toWire coordinates = { lat: lat coordinates, lon: long coordinates }
+  toWire coordinates = { lat: lat coordinates, lon: lon coordinates }
 
 conditionCodec :: JsonCodec Condition
 conditionCodec = CAR.object "Condition"
@@ -187,9 +187,9 @@ windCodec :: JsonCodec Wind
 windCodec = CA.prismaticCodec "Wind" (Just <<< fromWire) toWire wireCodec
   where
   wireCodec = CAR.object "Wind"
-    { speed: metresPerSecond
+    { speed: metersPerSecond
     , deg: CA.int
-    , gust: CAR.optional metresPerSecond
+    , gust: CAR.optional metersPerSecond
     }
 
   fromWire wire = { speed: wire.speed, degrees: wire.deg, gust: wire.gust }
@@ -229,7 +229,7 @@ precipitationCodec =
 
 -- | The API types `weather` as an array, but an observation always carries at
 -- | least one condition. Encoding this here keeps `primaryCondition` total.
-nonEmptyArray :: forall a. JsonCodec a -> JsonCodec (NonEmptyArray a)
+nonEmptyArray :: ∀ a. JsonCodec a -> JsonCodec (NonEmptyArray a)
 nonEmptyArray inner =
   CA.prismaticCodec "NonEmptyArray"
     NonEmptyArray.fromArray

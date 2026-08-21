@@ -6,7 +6,7 @@ import Prelude
 
 import Data.Maybe (Maybe(..), isJust)
 import Data.Number (infinity, nan)
-import Geo.Coordinates (lat, long, mkCoordinates)
+import Geo.Coordinates (lat, lon, mkCoordinates)
 import Test.QuickCheck ((<?>))
 import Test.QuickCheck.Gen (choose)
 import Test.Spec (Spec, describe, it)
@@ -59,7 +59,7 @@ spec = describe "Geo.Coordinates" do
         Nothing -> fail "expected carrboro to be a valid coordinate"
         Just coordinates -> do
           lat coordinates `shouldEqual` carrboro.lat
-          long coordinates `shouldEqual` carrboro.long
+          lon coordinates `shouldEqual` carrboro.long
 
     it "round-trip any in-range pair unchanged" do
       quickCheck do
@@ -69,5 +69,5 @@ spec = describe "Geo.Coordinates" do
         pure case mkCoordinates candidate of
           Nothing -> false <?> ("rejected " <> show candidate)
           Just coordinates ->
-            (lat coordinates == latitude && long coordinates == longitude)
+            (lat coordinates == latitude && lon coordinates == longitude)
               <?> ("accessors changed " <> show candidate)
