@@ -9,10 +9,10 @@ module AviationWeather
 import Prelude
 
 import App.Env (AviationWeatherConfig)
-import App.Http (class MonadHttp, HttpError(..))
-import Effect.Class (class MonadEffect)
+import App.Http (Http, HttpError(..))
 import App.Http as Http
 import App.Log (Logging)
+import Effect.Aff.Class (class MonadAff)
 import App.Log as Log
 import Aviation.Station (StationQuery(..), icaoId, stateCode)
 import AviationWeather.Metar (Metar, metarsCodec)
@@ -33,7 +33,7 @@ printAviationError :: HttpError -> String
 printAviationError = Http.printHttpError apiName
 
 -- | The environment a request needs: the API's base URL, and somewhere to log.
-type AviationEnv r = Record (AviationWeatherConfig (Logging r))
+type AviationEnv r = Record (AviationWeatherConfig (Http (Logging r)))
 
 -- | Observations for the stations asked for, most recent first per station.
 -- |
@@ -43,8 +43,7 @@ type AviationEnv r = Record (AviationWeatherConfig (Logging r))
 getMetars
   :: ∀ r m
    . MonadAsk (AviationEnv r) m
-  => MonadEffect m
-  => MonadHttp m
+  => MonadAff m
   => { query :: StationQuery, hours :: Maybe Number }
   -> m (Either HttpError (Array Metar))
 getMetars request = do
@@ -62,8 +61,7 @@ getMetars request = do
 getTafs
   :: ∀ r m
    . MonadAsk (AviationEnv r) m
-  => MonadEffect m
-  => MonadHttp m
+  => MonadAff m
   => { query :: StationQuery }
   -> m (Either HttpError (Array Taf))
 getTafs request = do
@@ -89,7 +87,7 @@ noContentAsEmpty = case _ of
 logCount
   :: ∀ r m a
    . MonadAsk (AviationEnv r) m
-  => MonadEffect m
+  => MonadAff m
   => String
   -> Either HttpError (Array a)
   -> m Unit

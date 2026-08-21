@@ -9,6 +9,7 @@ module App.Env
 
 import Prelude
 
+import App.Http (Http, fetchClient)
 import App.Log (Logging, consoleLogger, logLevelFromString)
 import Data.Log.Level (LogLevel(..))
 import Data.Maybe (maybe)
@@ -39,7 +40,12 @@ type AviationWeatherEnv r = { | AviationWeatherConfig r }
 
 -- | Everything the application carries. Individual functions ask for the rows
 -- | they use rather than for this.
-type Env = Record (OpenWeatherConfig (AviationWeatherConfig (Logging ())))
+-- |
+-- | Only the outermost of these can be the record — the rest have to stay open
+-- | rows for it to close over — so this reads as "an OpenWeather environment
+-- | that also carries the AviationWeather configuration, an HTTP client and a
+-- | logger".
+type Env = OpenWeatherEnv (AviationWeatherConfig (Http (Logging ())))
 
 loadEnv :: Effect Env
 loadEnv = do
@@ -51,6 +57,7 @@ loadEnv = do
     { openWeatherApiKey
     , openWeatherBaseUrl
     , aviationWeatherBaseUrl
+    , http: fetchClient
     , logger
     }
 

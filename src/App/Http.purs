@@ -2,11 +2,11 @@
 -- | shares: a status to interpret, a body that may not be JSON at all, and a
 -- | codec that describes only the success case.
 module App.Http
-  ( class MonadHttp
+  ( Http
+  , HttpClient(..)
   , HttpError(..)
   , Response
-  , fetchResponse
-  , get
+  , fetchClient
   , getJson
   , interpretJson
   , printHttpError
@@ -14,8 +14,9 @@ module App.Http
 
 import Prelude
 
-import App.Log (class LogM)
+import App.Log (Logging)
 import App.Log as Log
+import Control.Monad.Reader (class MonadAsk, asks)
 import Data.Argonaut.Parser (jsonParser)
 import Data.Bifunctor (lmap)
 import Data.Codec.Argonaut (JsonCodec, JsonDecodeError)
@@ -27,6 +28,7 @@ import Data.Log.Tag (intTag)
 import Data.Show.Generic (genericShow)
 import Data.String as String
 import Effect.Aff (Aff)
+import Effect.Aff.Class (class MonadAff, liftAff)
 import Fetch (fetch)
 
 -- | A response reduced to the two things anything here reads from it. Headers
@@ -37,13 +39,22 @@ type Response =
   , body :: String
   }
 
--- | The ability to make a GET request.
+-- | The ability to make a GET request, as a value rather than as a class.
 -- |
--- | This is the seam between the application and the network. `getJson` and
--- | everything above it are written against this class rather than against
--- | `fetch`, so they can be run against canned responses without one.
-class Monad m <= MonadHttp m where
-  get :: String -> m Response
+-- | This is the seam between the application and the network: `getJson` reads
+-- | a client out of the environment instead of reaching for `fetch`, so a test
+-- | can supply one that answers from a script. Being a value is what lets a
+-- | client wrap another — a retrying or recording client is a function from
+-- | `HttpClient` to `HttpClient` — which an instance could not do.
+-- |
+-- | The client runs in `Aff` rather than in the caller's monad for the same
+-- | reason `LogSink` runs in `Effect`: it is the weaker requirement.
+newtype HttpClient = HttpClient
+  { get :: String -> Aff Response
+  }
+
+-- | The slice of the environment a function needs in order to make requests.
+type Http r = (http :: HttpClient | r)
 
 data HttpError
   = RequestFailed Int String
@@ -95,14 +106,16 @@ interpretJson codec status body
 -- | log whatever identifies the request in terms their own domain uses.
 getJson
   :: ∀ r m a
-   . LogM r m
-  => MonadHttp m
+   . MonadAsk (Record (Http (Logging r))) m
+  => MonadAff m
   => String
   -> JsonCodec a
   -> String
   -> m (Either HttpError a)
 getJson api codec url = do
-  { status, body } <- get url
+  HttpClient client <- asks _.http
+
+  { status, body } <- liftAff (client.get url)
 
   let result = interpretJson codec status body
 
@@ -112,14 +125,14 @@ getJson api codec url = do
 
   pure result
 
--- | The one adapter that actually reaches the network. Kept here beside the
--- | class it satisfies, but not itself an instance: the instance belongs with
--- | the monad the application runs in.
-fetchResponse :: String -> Aff Response
-fetchResponse url = do
-  { status, text } <- fetch url
-    { method: GET
-    , headers: { "Content-Type": "application/json" }
-    }
-  body <- text
-  pure { status, body }
+-- | The one client that actually reaches the network.
+fetchClient :: HttpClient
+fetchClient = HttpClient { get }
+  where
+  get url = do
+    { status, text } <- fetch url
+      { method: GET
+      , headers: { "Content-Type": "application/json" }
+      }
+    body <- text
+    pure { status, body }
