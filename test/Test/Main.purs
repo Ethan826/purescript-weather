@@ -8,6 +8,7 @@ import Effect (Effect)
 import Effect.Aff (launchAff_)
 import Test.App.Log as Log
 import Test.Geo.Coordinates as Coordinates
+import Test.OpenWeather.Response as Response
 import Test.OpenWeather.Units as Units
 import Test.OpenWeather.Url as Url
 import Test.Spec.Reporter.Console (consoleReporter)
@@ -19,3 +20,4 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
   Coordinates.spec
   Units.spec
   Url.spec
+  Response.spec
