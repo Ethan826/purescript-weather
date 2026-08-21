@@ -71,3 +71,4 @@ workspace:
   packageSet:
     registry: 20.0.3
   extraPackages: {}
+# bounty-fix-ref: https://github.com/Ethan826/purescript-weather/issues/6
