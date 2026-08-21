@@ -20,7 +20,10 @@
             "filterable",
             "http-methods",
             "integers",
+            "js-date",
+            "logging",
             "maybe",
+            "monad-logger",
             "newtype",
             "node-process",
             "numbers",
@@ -33,13 +36,28 @@
         "test": {
           "dependencies": [
             "aff",
+            "argonaut-core",
+            "codec-argonaut",
+            "console",
+            "datetime",
+            "dotenv",
             "effect",
+            "either",
+            "enums",
+            "exceptions",
+            "logging",
             "maybe",
+            "monad-logger",
+            "newtype",
             "numbers",
+            "ordered-collections",
             "prelude",
             "quickcheck",
+            "refs",
             "spec",
-            "spec-quickcheck"
+            "spec-quickcheck",
+            "strings",
+            "transformers"
           ]
         }
       }
@@ -1138,6 +1156,20 @@
         "unfoldable"
       ]
     },
+    "logging": {
+      "type": "registry",
+      "version": "3.0.0",
+      "integrity": "sha256-7k4JgkP+0EXOeSujbrWBIyBReFauag8goyDg1gOGo5w=",
+      "dependencies": [
+        "console",
+        "contravariant",
+        "effect",
+        "either",
+        "prelude",
+        "transformers",
+        "tuples"
+      ]
+    },
     "maybe": {
       "type": "registry",
       "version": "6.0.0",
@@ -1171,6 +1203,31 @@
         "maybe",
         "newtype",
         "prelude",
+        "transformers",
+        "tuples"
+      ]
+    },
+    "monad-logger": {
+      "type": "registry",
+      "version": "1.3.1",
+      "integrity": "sha256-xtlGQdEH4JZltsYa/wKpvmv9hmLAAYUzrcC6e53mztA=",
+      "dependencies": [
+        "aff",
+        "ansi",
+        "argonaut-core",
+        "arrays",
+        "control",
+        "effect",
+        "foldable-traversable",
+        "foreign-object",
+        "integers",
+        "js-date",
+        "maybe",
+        "newtype",
+        "ordered-collections",
+        "prelude",
+        "strings",
+        "tailrec",
         "transformers",
         "tuples"
       ]

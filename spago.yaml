@@ -16,7 +16,10 @@ package:
     - filterable
     - http-methods
     - integers
+    - js-date
+    - logging
     - maybe
+    - monad-logger
     - newtype
     - node-process
     - numbers
@@ -24,17 +27,40 @@ package:
     - transformers
     - tuples
     - uri
+  bundle:
+    minify: true
+    module: Main
+    outfile: dist/temp.js
+    platform: node
+    extraArgs:
+      - --sourcemap
+    type: app
   test:
     main: Test.Main
     dependencies:
       - aff
+      - argonaut-core
+      - codec-argonaut
+      - console
+      - datetime
+      - dotenv
       - effect
+      - either
+      - enums
+      - exceptions
+      - logging
       - maybe
+      - monad-logger
+      - newtype
       - numbers
+      - ordered-collections
       - prelude
       - quickcheck
+      - refs
       - spec
       - spec-quickcheck
+      - strings
+      - transformers
 workspace:
   packageSet:
     registry: 20.0.3
