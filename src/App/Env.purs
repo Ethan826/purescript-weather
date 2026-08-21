@@ -1,5 +1,7 @@
 module App.Env
-  ( Env
+  ( AviationWeatherConfig
+  , AviationWeatherEnv
+  , Env
   , OpenWeatherConfig
   , OpenWeatherEnv
   , loadEnv
@@ -23,16 +25,34 @@ type OpenWeatherConfig r =
 
 type OpenWeatherEnv r = { | OpenWeatherConfig r }
 
+-- | The slice of the environment needed to reach the AviationWeather API.
+-- |
+-- | There is no key: the API is open, and its OpenAPI document declares no
+-- | security scheme. It declares no server either, so the base URL still has to
+-- | be configured rather than assumed.
+type AviationWeatherConfig r =
+  ( aviationWeatherBaseUrl :: String
+  | r
+  )
+
+type AviationWeatherEnv r = { | AviationWeatherConfig r }
+
 -- | Everything the application carries. Individual functions ask for the rows
 -- | they use rather than for this.
-type Env = Record (OpenWeatherConfig (Logging ()))
+type Env = Record (OpenWeatherConfig (AviationWeatherConfig (Logging ())))
 
 loadEnv :: Effect Env
 loadEnv = do
   openWeatherApiKey <- requireEnv openWeatherApiKeyEnv
   openWeatherBaseUrl <- requireEnv openWeatherBaseUrlEnv
+  aviationWeatherBaseUrl <- requireEnv aviationWeatherBaseUrlEnv
   logger <- consoleLogger <$> loadLogLevel
-  pure { openWeatherApiKey, openWeatherBaseUrl, logger }
+  pure
+    { openWeatherApiKey
+    , openWeatherBaseUrl
+    , aviationWeatherBaseUrl
+    , logger
+    }
 
 requireEnv :: String -> Effect String
 requireEnv name =
@@ -64,6 +84,9 @@ openWeatherApiKeyEnv = "OPEN_WEATHER_API_KEY"
 
 openWeatherBaseUrlEnv :: String
 openWeatherBaseUrlEnv = "OPEN_WEATHER_BASE_URL"
+
+aviationWeatherBaseUrlEnv :: String
+aviationWeatherBaseUrlEnv = "AVIATION_WEATHER_BASE_URL"
 
 logLevelEnv :: String
 logLevelEnv = "LOG_LEVEL"

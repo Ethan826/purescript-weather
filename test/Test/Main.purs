@@ -13,14 +13,15 @@ import Test.Aviation.Station as Station
 import Test.AviationWeather.Conditions as Conditions
 import Test.AviationWeather.Metar as Metar
 import Test.AviationWeather.Taf as Taf
+import Test.AviationWeather.Url as AviationUrl
 import Test.Geo.BoundingBox as BoundingBox
 import Test.Geo.Coordinates as Coordinates
 import Test.OpenWeather as OpenWeather
 import Test.OpenWeather.Response as Response
 import Test.OpenWeather.Url as Url
-import Test.Weather.Units as Units
 import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
+import Test.Weather.Units as Units
 
 main :: Effect Unit
 main = launchAff_ $ runSpec [ consoleReporter ] do
@@ -34,6 +35,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
   Url.spec
   Response.spec
   OpenWeather.spec
+  AviationUrl.spec
   Conditions.spec
   Metar.spec
   Taf.spec
