@@ -1,4 +1,4 @@
-module Test.OpenWeather.Units
+module Test.Weather.Units
   ( spec
   ) where
 
@@ -18,7 +18,7 @@ import Data.Time (hour, minute, second)
 import Data.Time.Duration (Seconds(..))
 import Effect.Aff (Aff)
 import Effect.Exception (error)
-import OpenWeather.Units (Celsius(..), Fahrenheit(..), Feet(..), Kelvin(..), Meters(..), celsius, display, fahrenheit, feet, fromCelsius, fromFahrenheit, fromFeet, kelvin, posixSeconds, secondsOffset, toCelsius, toFahrenheit)
+import Weather.Units (Celsius(..), Fahrenheit(..), Feet(..), Kelvin(..), Meters(..), celsiusToFahrenheit, celsiusToKelvin, display, fahrenheitToCelsius, fahrenheitToKelvin, feetToMeters, kelvin, kelvinToCelsius, kelvinToFahrenheit, metersToFeet, posixSeconds, secondsOffset)
 import Test.QuickCheck ((<?>))
 import Test.QuickCheck.Gen (choose)
 import Test.Spec (Spec, describe, it)
@@ -52,89 +52,89 @@ encoded :: ∀ a. CA.JsonCodec a -> a -> String
 encoded codec = stringify <<< CA.encode codec
 
 spec :: Spec Unit
-spec = describe "OpenWeather.Units" do
+spec = describe "Weather.Units" do
   describe "Kelvin to Celsius" do
     it "puts absolute zero at -273.15" do
-      celsius (Kelvin 0.0) `shouldBeAbout` Celsius (-273.15)
+      kelvinToCelsius (Kelvin 0.0) `shouldBeAbout` Celsius (-273.15)
 
     it "puts the freezing and boiling points of water at 0 and 100" do
-      celsius (Kelvin 273.15) `shouldBeAbout` Celsius 0.0
-      celsius (Kelvin 373.15) `shouldBeAbout` Celsius 100.0
+      kelvinToCelsius (Kelvin 273.15) `shouldBeAbout` Celsius 0.0
+      kelvinToCelsius (Kelvin 373.15) `shouldBeAbout` Celsius 100.0
 
     it "converts an observed reading" do
-      celsius (Kelvin 298.28) `shouldBeAbout` Celsius 25.13
+      kelvinToCelsius (Kelvin 298.28) `shouldBeAbout` Celsius 25.13
 
     it "round-trips back to Kelvin" do
       quickCheck do
         degrees <- choose 180.0 340.0
-        let there = celsius (Kelvin degrees)
-        pure $ close degrees (unwrap (fromCelsius there))
-          <?> (show (Kelvin degrees) <> " came back as " <> show (fromCelsius there))
+        let there = kelvinToCelsius (Kelvin degrees)
+        pure $ close degrees (unwrap (celsiusToKelvin there))
+          <?> (show (Kelvin degrees) <> " came back as " <> show (celsiusToKelvin there))
 
   describe "Kelvin to Fahrenheit" do
     it "puts absolute zero at -459.67" do
-      fahrenheit (Kelvin 0.0) `shouldBeAbout` Fahrenheit (-459.67)
+      kelvinToFahrenheit (Kelvin 0.0) `shouldBeAbout` Fahrenheit (-459.67)
 
     it "puts the freezing and boiling points of water at 32 and 212" do
-      fahrenheit (Kelvin 273.15) `shouldBeAbout` Fahrenheit 32.0
-      fahrenheit (Kelvin 373.15) `shouldBeAbout` Fahrenheit 212.0
+      kelvinToFahrenheit (Kelvin 273.15) `shouldBeAbout` Fahrenheit 32.0
+      kelvinToFahrenheit (Kelvin 373.15) `shouldBeAbout` Fahrenheit 212.0
 
     it "converts an observed reading" do
-      fahrenheit (Kelvin 298.28) `shouldBeAbout` Fahrenheit 77.234
+      kelvinToFahrenheit (Kelvin 298.28) `shouldBeAbout` Fahrenheit 77.234
 
     it "round-trips back to Kelvin" do
       quickCheck do
         degrees <- choose 180.0 340.0
-        let there = fahrenheit (Kelvin degrees)
-        pure $ close degrees (unwrap (fromFahrenheit there))
-          <?> (show (Kelvin degrees) <> " came back as " <> show (fromFahrenheit there))
+        let there = kelvinToFahrenheit (Kelvin degrees)
+        pure $ close degrees (unwrap (fahrenheitToKelvin there))
+          <?> (show (Kelvin degrees) <> " came back as " <> show (fahrenheitToKelvin there))
 
   describe "Celsius and Fahrenheit" do
     it "agree at -40, where the scales cross" do
-      toFahrenheit (Celsius (-40.0)) `shouldBeAbout` Fahrenheit (-40.0)
-      toCelsius (Fahrenheit (-40.0)) `shouldBeAbout` Celsius (-40.0)
+      celsiusToFahrenheit (Celsius (-40.0)) `shouldBeAbout` Fahrenheit (-40.0)
+      fahrenheitToCelsius (Fahrenheit (-40.0)) `shouldBeAbout` Celsius (-40.0)
 
     it "scale a degree Celsius to 1.8 degrees Fahrenheit" do
-      toFahrenheit (Celsius 1.0) `shouldBeAbout` Fahrenheit 33.8
-      toCelsius (Fahrenheit 33.8) `shouldBeAbout` Celsius 1.0
+      celsiusToFahrenheit (Celsius 1.0) `shouldBeAbout` Fahrenheit 33.8
+      fahrenheitToCelsius (Fahrenheit 33.8) `shouldBeAbout` Celsius 1.0
 
     it "round-trip in both directions" do
       quickCheck do
         degrees <- choose (-100.0) 100.0
-        pure $ close degrees (unwrap (toCelsius (toFahrenheit (Celsius degrees))))
+        pure $ close degrees (unwrap (fahrenheitToCelsius (celsiusToFahrenheit (Celsius degrees))))
           <?> ("Celsius " <> show degrees <> " did not survive the round trip")
       quickCheck do
         degrees <- choose (-100.0) 100.0
-        pure $ close degrees (unwrap (toFahrenheit (toCelsius (Fahrenheit degrees))))
+        pure $ close degrees (unwrap (celsiusToFahrenheit (fahrenheitToCelsius (Fahrenheit degrees))))
           <?> ("Fahrenheit " <> show degrees <> " did not survive the round trip")
 
     it "agrees with going via Kelvin" do
       quickCheck do
         degrees <- choose 180.0 340.0
-        let direct = fahrenheit (Kelvin degrees)
-        let viaCelsius = toFahrenheit (celsius (Kelvin degrees))
+        let direct = kelvinToFahrenheit (Kelvin degrees)
+        let viaCelsius = celsiusToFahrenheit (kelvinToCelsius (Kelvin degrees))
         pure $ close (unwrap direct) (unwrap viaCelsius)
           <?> (show direct <> " ≠ " <> show viaCelsius)
 
   describe "Meters to Feet" do
     it "uses the exact 0.3048 metre foot" do
-      feet (Meters 0.3048) `shouldBeAbout` Feet 1.0
-      fromFeet (Feet 1.0) `shouldBeAbout` Meters 0.3048
+      metersToFeet (Meters 0.3048) `shouldBeAbout` Feet 1.0
+      feetToMeters (Feet 1.0) `shouldBeAbout` Meters 0.3048
 
     it "leaves zero alone" do
-      feet (Meters 0.0) `shouldBeAbout` Feet 0.0
+      metersToFeet (Meters 0.0) `shouldBeAbout` Feet 0.0
 
     it "converts the visibility ceiling OpenWeather reports" do
-      feet (Meters 10000.0) `shouldBeAbout` Feet 32808.398950131233
+      metersToFeet (Meters 10000.0) `shouldBeAbout` Feet 32808.398950131233
 
     it "round-trips in both directions" do
       quickCheck do
         length <- choose 0.0 10000.0
-        pure $ close length (unwrap (fromFeet (feet (Meters length))))
+        pure $ close length (unwrap (feetToMeters (metersToFeet (Meters length))))
           <?> ("Meters " <> show length <> " did not survive the round trip")
       quickCheck do
         length <- choose 0.0 30000.0
-        pure $ close length (unwrap (feet (fromFeet (Feet length))))
+        pure $ close length (unwrap (metersToFeet (feetToMeters (Feet length))))
           <?> ("Feet " <> show length <> " did not survive the round trip")
 
   describe "Show" do
@@ -147,7 +147,7 @@ spec = describe "OpenWeather.Units" do
 
   describe "display" do
     it "rounds the dust a conversion leaves behind" do
-      display (celsius (Kelvin 301.33)) `shouldEqual` "28.2°C"
+      display (kelvinToCelsius (Kelvin 301.33)) `shouldEqual` "28.2°C"
       display (Celsius 28.180000000000007) `shouldEqual` "28.2°C"
 
     it "keeps one decimal place even when it is a zero" do
@@ -162,8 +162,8 @@ spec = describe "OpenWeather.Units" do
       display (Celsius (-0.04)) `shouldEqual` "0.0°C"
 
     it "carries the unit of whatever it is given" do
-      display (fahrenheit (Kelvin 301.33)) `shouldEqual` "82.7°F"
-      display (feet (Meters 10000.0)) `shouldEqual` "32808.4ft"
+      display (kelvinToFahrenheit (Kelvin 301.33)) `shouldEqual` "82.7°F"
+      display (metersToFeet (Meters 10000.0)) `shouldEqual` "32808.4ft"
       display (Meters 10000.0) `shouldEqual` "10000.0m"
 
   describe "kelvin" do

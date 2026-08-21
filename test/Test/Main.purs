@@ -10,7 +10,7 @@ import Test.App.Log as Log
 import Test.Geo.Coordinates as Coordinates
 import Test.OpenWeather as OpenWeather
 import Test.OpenWeather.Response as Response
-import Test.OpenWeather.Units as Units
+import Test.Weather.Units as Units
 import Test.OpenWeather.Url as Url
 import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)

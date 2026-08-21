@@ -20,7 +20,7 @@ import Data.DateTime (DateTime)
 import Data.Maybe (Maybe(..))
 import Data.Time.Duration (Seconds)
 import Geo.Coordinates (Coordinates, lat, lon, mkCoordinates)
-import OpenWeather.Units (Kelvin, MetersPerSecond, kelvin, metersPerSecond, posixSeconds, secondsOffset)
+import Weather.Units (Kelvin, MetersPerSecond, kelvin, metersPerSecond, posixSeconds, secondsOffset)
 
 type CurrentWeather =
   { coordinates :: Coordinates

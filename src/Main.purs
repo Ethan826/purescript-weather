@@ -17,7 +17,7 @@ import Effect.Exception (throw)
 import Geo.Coordinates (Coordinates, mkCoordinates)
 import OpenWeather (getWeather, printWeatherError)
 import OpenWeather.Response (CurrentWeather, primaryCondition)
-import OpenWeather.Units (display, fahrenheit)
+import Weather.Units (display, kelvinToFahrenheit)
 
 carrboro :: Maybe Coordinates
 carrboro = mkCoordinates
@@ -31,7 +31,7 @@ summarise current =
     <> ": "
     <> (primaryCondition current).description
     <> ", "
-    <> display (fahrenheit current.measurements.temp)
+    <> display (kelvinToFahrenheit current.measurements.temp)
 
 main :: Effect Unit
 main = launchAff_ do
