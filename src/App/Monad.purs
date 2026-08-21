@@ -9,5 +9,5 @@ import Effect.Aff (Aff)
 
 type AppM = ReaderT Env Aff
 
-runApp :: forall a. Env -> AppM a -> Aff a
+runApp :: ∀ a. Env -> AppM a -> Aff a
 runApp env action = runReaderT action env
