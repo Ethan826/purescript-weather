@@ -1,0 +1,25 @@
+{
+  "name": "temp",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Tooling for the PureScript build; the application itself lives in src/.",
+  "bin": {
+    "temp": "dist/temp.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "spago build",
+    "test": "spago test",
+    "bundle": "./scripts/bundle.sh",
+    "bundle:dce": "./scripts/bundle-dce.sh"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
