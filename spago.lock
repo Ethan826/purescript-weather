@@ -18,9 +18,12 @@
             "exceptions",
             "fetch",
             "filterable",
+            "foldable-traversable",
+            "formatters",
             "http-methods",
             "integers",
             "js-date",
+            "lists",
             "logging",
             "maybe",
             "monad-logger",
@@ -37,6 +40,7 @@
           "dependencies": [
             "aff",
             "argonaut-core",
+            "arrays",
             "codec-argonaut",
             "console",
             "datetime",
@@ -45,6 +49,8 @@
             "either",
             "enums",
             "exceptions",
+            "foldable-traversable",
+            "formatters",
             "logging",
             "maybe",
             "monad-logger",
@@ -979,6 +985,32 @@
         "aff",
         "prelude",
         "transformers"
+      ]
+    },
+    "formatters": {
+      "type": "registry",
+      "version": "7.0.0",
+      "integrity": "sha256-ViGY8XoXmPFDPnuFHfgJzq8+UJshr8erfDOcY6fofRk=",
+      "dependencies": [
+        "arrays",
+        "bifunctors",
+        "control",
+        "datetime",
+        "either",
+        "enums",
+        "foldable-traversable",
+        "integers",
+        "lists",
+        "maybe",
+        "newtype",
+        "numbers",
+        "ordered-collections",
+        "parsing",
+        "partial",
+        "prelude",
+        "strings",
+        "transformers",
+        "tuples"
       ]
     },
     "free": {

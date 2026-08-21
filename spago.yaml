@@ -14,8 +14,11 @@ package:
     - either
     - fetch
     - filterable
+    - foldable-traversable
+    - formatters
     - http-methods
     - integers
+    - lists
     - js-date
     - logging
     - maybe
@@ -40,6 +43,7 @@ package:
     dependencies:
       - aff
       - argonaut-core
+      - arrays
       - codec-argonaut
       - console
       - datetime
@@ -47,6 +51,8 @@ package:
       - effect
       - either
       - enums
+      - foldable-traversable
+      - formatters
       - exceptions
       - logging
       - maybe

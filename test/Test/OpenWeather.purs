@@ -6,7 +6,7 @@ import Prelude
 
 import Data.Either (Either(..))
 import Effect.Aff (Aff)
-import OpenWeather (WeatherError(..), interpretResponse)
+import OpenWeather (HttpError(..), interpretResponse)
 import OpenWeather.Response (CurrentWeather, primaryCondition)
 import Test.OpenWeather.Fixtures as Fixtures
 import Test.Spec (Spec, describe, it)
@@ -69,12 +69,12 @@ spec = describe "OpenWeather.interpretResponse" do
         Left (MalformedJson _) -> pure unit
         other -> fail ("expected MalformedJson, got " <> show other)
 
-shouldSucceedWith :: Either WeatherError CurrentWeather -> String -> Aff Unit
+shouldSucceedWith :: Either HttpError CurrentWeather -> String -> Aff Unit
 shouldSucceedWith result expectedCity = case result of
   Left err -> fail ("expected an observation, got " <> show err)
   Right current -> current.cityName `shouldEqual` expectedCity
 
-shouldFailToDecode :: Either WeatherError CurrentWeather -> Aff Unit
+shouldFailToDecode :: Either HttpError CurrentWeather -> Aff Unit
 shouldFailToDecode = case _ of
   Left (UnexpectedPayload _) -> pure unit
   other -> fail ("expected UnexpectedPayload, got " <> show other)
