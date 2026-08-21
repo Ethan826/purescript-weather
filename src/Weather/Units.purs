@@ -10,6 +10,7 @@ module Weather.Units
   , Fahrenheit(..)
   , Feet(..)
   , Hectopascals(..)
+  , Inches(..)
   , InchesOfMercury(..)
   , Kelvin(..)
   , Knots(..)
@@ -26,6 +27,7 @@ module Weather.Units
   , feetToMeters
   , hectopascals
   , hectopascalsToInchesOfMercury
+  , inches
   , inchesOfMercuryToHectopascals
   , kelvin
   , kelvinToCelsius
@@ -246,6 +248,20 @@ instance Show Hectopascals where
 
 hectopascals :: JsonCodec Hectopascals
 hectopascals = CA.coercible "Hectopascals" CA.number
+
+-- | Precipitation and snow depth, which aviation reports in inches whatever
+-- | the rest of the report is measured in.
+newtype Inches = Inches Number
+
+derive instance Newtype Inches _
+derive newtype instance Eq Inches
+derive newtype instance Ord Inches
+
+instance Show Inches where
+  show (Inches length) = show length <> "in"
+
+inches :: JsonCodec Inches
+inches = CA.coercible "Inches" CA.number
 
 newtype InchesOfMercury = InchesOfMercury Number
 
