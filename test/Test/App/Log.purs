@@ -4,7 +4,7 @@ module Test.App.Log
 
 import Prelude
 
-import App.Log (atLeast, logLevelFromString, logLevelToString)
+import App.Log (LogSink, atLeast, logLevelFromString, logLevelToString)
 import App.Log as Log
 import Control.Logger (Logger(..))
 import Control.Monad.Reader (runReaderT)
@@ -21,7 +21,7 @@ import Test.Spec.Assertions (shouldEqual)
 -- | Runs an action against a logger that records rather than prints, and
 -- | returns what it saw. Possible because the logger is a value in the
 -- | environment rather than a fixed effect.
-capture :: ∀ a. (Logger _ Message -> Aff a) -> Aff (Array Message)
+capture :: ∀ a. (LogSink -> Aff a) -> Aff (Array Message)
 capture action = do
   recorded <- liftEffect (Ref.new [])
   _ <- action (Logger \message -> Ref.modify_ (_ <> [ message ]) recorded)
