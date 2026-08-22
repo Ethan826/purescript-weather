@@ -46,17 +46,17 @@ present = join
 -- |
 -- | AviationWeather sends `2026-08-21T22:16:04.720Z`, though its OpenAPI
 -- | document describes the same fields as `yyyy-mm-dd hh:mm:ss.sssZ`. Both are
--- | accepted: the separator is normalised before parsing, so whichever the API
+-- | accepted: the separator is normalized before parsing, so whichever the API
 -- | is actually sending on the day, the codec reads it.
 timestamp :: JsonCodec DateTime
 timestamp = CA.prismaticCodec "Timestamp" parse render CA.string
   where
-  parse = hush <<< unformat isoFormat <<< normalise
+  parse = hush <<< unformat isoFormat <<< normalize
 
   render = format isoFormat
 
   -- | The date and the time are separated by `T`, not a space.
-  normalise = String.replaceAll (String.Pattern " ") (String.Replacement "T")
+  normalize = String.replaceAll (String.Pattern " ") (String.Replacement "T")
 
 isoFormat :: List FormatterCommand
 isoFormat =

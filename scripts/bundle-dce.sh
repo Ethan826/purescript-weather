@@ -2,7 +2,7 @@
 # Bundles through zephyr, which tree-shakes CoreFn before esbuild sees the JS.
 #
 # STATUS: zephyr 0.5.2 (the last release, from 2022) miscompiles this
-# dependency set — it drops the specialised dictionary binding
+# dependency set — it drops the specialized dictionary binding
 #   var alt = Control_Alt.alt(Parsing.altParserT)
 # from Parsing.Combinators while leaving its 20 call sites in place, so the
 # bundle dies at load with "ReferenceError: alt is not defined". The check at

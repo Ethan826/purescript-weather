@@ -117,7 +117,7 @@ spec = describe "Weather.Units" do
           <?> (show direct <> " ≠ " <> show viaCelsius)
 
   describe "Meters to Feet" do
-    it "uses the exact 0.3048 metre foot" do
+    it "uses the exact 0.3048 meter foot" do
       metersToFeet (Meters 0.3048) `shouldBeAbout` Feet 1.0
       feetToMeters (Feet 1.0) `shouldBeAbout` Meters 0.3048
 

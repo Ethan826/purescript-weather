@@ -37,8 +37,8 @@ raleighDurham = mkIcaoId "KRDU"
 observationWindow :: Number
 observationWindow = 2.0
 
-summarise :: CurrentWeather -> String
-summarise current =
+summarize :: CurrentWeather -> String
+summarize current =
   current.cityName
     <> ": "
     <> (primaryCondition current).description
@@ -59,7 +59,7 @@ main = launchAff_ do
     current <- getWeather coordinates
     liftEffect case current of
       Left err -> throw (printWeatherError err)
-      Right observation -> log (summarise observation)
+      Right observation -> log (summarize observation)
 
     observations <- getMetars
       { query: Stations (NonEmptyArray.singleton station)

@@ -157,7 +157,7 @@ knots :: JsonCodec Knots
 knots = CA.coercible "Knots" CA.number
 
 -- | A knot is one nautical mile per hour, and a nautical mile is defined as
--- | exactly 1852 metres.
+-- | exactly 1852 meters.
 metersPerSecondPerKnot :: Number
 metersPerSecondPerKnot = 1852.0 / 3600.0
 
@@ -196,7 +196,7 @@ instance Show Feet where
 feet :: JsonCodec Feet
 feet = CA.coercible "Feet" CA.number
 
--- | A foot is defined as exactly 0.3048 metres, so neither direction loses
+-- | A foot is defined as exactly 0.3048 meters, so neither direction loses
 -- | anything beyond the usual binary rounding.
 metersPerFoot :: Number
 metersPerFoot = 0.3048
@@ -221,7 +221,7 @@ instance Show StatuteMiles where
 statuteMiles :: JsonCodec StatuteMiles
 statuteMiles = CA.coercible "StatuteMiles" CA.number
 
--- | A statute mile is defined as exactly 1609.344 metres.
+-- | A statute mile is defined as exactly 1609.344 meters.
 metersPerStatuteMile :: Number
 metersPerStatuteMile = 1609.344
 

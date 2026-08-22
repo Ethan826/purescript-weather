@@ -24,7 +24,7 @@ import Geo.BoundingBox (BoundingBox)
 -- |
 -- | Construct with `mkIcaoId`; the constructor is not exported, so a
 -- | malformed identifier cannot be built. This matters more than it looks:
--- | AviationWeather answers an identifier it does not recognise with `204 No
+-- | AviationWeather answers an identifier it does not recognize with `204 No
 -- | Content` rather than an error, so an identifier that is merely the wrong
 -- | length comes back as "this station has no reports" unless it is rejected
 -- | before the request is made.
@@ -43,9 +43,9 @@ instance Show IcaoId where
 -- | Three-letter FAA identifiers are *not* accepted: the API returns no
 -- | content for them, so accepting one would only defer the failure.
 mkIcaoId :: String -> Maybe IcaoId
-mkIcaoId = map IcaoId <<< maybeBool wellFormed <<< normalise
+mkIcaoId = map IcaoId <<< maybeBool wellFormed <<< normalize
   where
-  normalise = String.toUpper <<< String.trim
+  normalize = String.toUpper <<< String.trim
 
   wellFormed identifier =
     String.length identifier == 4
@@ -65,9 +65,9 @@ instance Show StateCode where
   show (StateCode code) = "(StateCode " <> show code <> ")"
 
 mkStateCode :: String -> Maybe StateCode
-mkStateCode = map StateCode <<< maybeBool wellFormed <<< normalise
+mkStateCode = map StateCode <<< maybeBool wellFormed <<< normalize
   where
-  normalise = String.toUpper <<< String.trim
+  normalize = String.toUpper <<< String.trim
 
   wellFormed code = String.length code == 2 && all' isAlpha code
 

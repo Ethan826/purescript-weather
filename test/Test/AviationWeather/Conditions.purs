@@ -45,7 +45,7 @@ spec = describe "AviationWeather.Conditions" do
       rejects windDirectionCodec "361"
       rejects windDirectionCodec "-1"
 
-    it "rejects a string it does not recognise" do
+    it "rejects a string it does not recognize" do
       rejects windDirectionCodec "\"CALM\""
 
     it "round-trips both shapes" do
