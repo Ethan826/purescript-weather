@@ -5,7 +5,7 @@
 # whose stack traces resolve to .purs.
 set -euo pipefail
 
-OUT=dist/temp.js
+OUT=dist/weather.js
 SHEBANG='#!/usr/bin/env -S node --enable-source-maps'
 ROOT=$(pwd)
 

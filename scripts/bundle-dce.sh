@@ -12,7 +12,7 @@ set -euo pipefail
 
 ZEPHYR_VERSION=v0.5.2
 BIN_DIR=bin
-OUT=dist/temp-dce.js
+OUT=dist/weather-dce.js
 ROOT=$(pwd)
 
 case "$(uname -s)" in

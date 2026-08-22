@@ -1,11 +1,11 @@
 {
-  "name": "temp",
+  "name": "purescript-weather",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "description": "Tooling for the PureScript build; the application itself lives in src/.",
   "bin": {
-    "temp": "dist/temp.js"
+    "weather": "dist/weather.js"
   },
   "files": [
     "dist"

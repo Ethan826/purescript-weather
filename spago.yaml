@@ -1,5 +1,5 @@
 package:
-  name: temp
+  name: weather
   dependencies:
     - aff
     - argonaut-core
@@ -33,7 +33,7 @@ package:
   bundle:
     minify: true
     module: Main
-    outfile: dist/temp.js
+    outfile: dist/weather.js
     platform: node
     extraArgs:
       - --sourcemap
