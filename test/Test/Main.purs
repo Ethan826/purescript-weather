@@ -5,7 +5,6 @@ module Test.Main
 import Prelude
 
 import Effect (Effect)
-import Effect.Aff (launchAff_)
 import Test.App.Codec as Codec
 import Test.App.Http as Http
 import Test.App.Log as Log
@@ -22,11 +21,11 @@ import Test.OpenWeather.Client as OpenWeatherClient
 import Test.OpenWeather.Response as Response
 import Test.OpenWeather.Url as Url
 import Test.Spec.Reporter.Console (consoleReporter)
-import Test.Spec.Runner (runSpec)
+import Test.Spec.Runner.Node (runSpecAndExitProcess)
 import Test.Weather.Units as Units
 
 main :: Effect Unit
-main = launchAff_ $ runSpec [ consoleReporter ] do
+main = runSpecAndExitProcess [ consoleReporter ] do
   Log.spec
   Codec.spec
   Http.spec

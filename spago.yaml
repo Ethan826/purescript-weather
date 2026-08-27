@@ -7,19 +7,19 @@ package:
     - bifunctors
     - codec-argonaut
     - console
+    - datetime
     - dotenv
     - effect
-    - exceptions
-    - datetime
     - either
+    - exceptions
     - fetch
     - filterable
     - foldable-traversable
     - formatters
     - http-methods
     - integers
-    - lists
     - js-date
+    - lists
     - logging
     - maybe
     - monad-logger
@@ -27,6 +27,7 @@ package:
     - node-process
     - numbers
     - prelude
+    - temporal
     - transformers
     - tuples
     - uri
@@ -51,9 +52,9 @@ package:
       - effect
       - either
       - enums
+      - exceptions
       - foldable-traversable
       - formatters
-      - exceptions
       - logging
       - maybe
       - monad-logger
@@ -64,10 +65,11 @@ package:
       - quickcheck
       - refs
       - spec
+      - spec-node
       - spec-quickcheck
       - strings
       - transformers
 workspace:
   packageSet:
-    registry: 20.0.3
+    registry: 80.8.0
   extraPackages: {}
