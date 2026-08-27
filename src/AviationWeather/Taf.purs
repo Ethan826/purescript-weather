@@ -3,7 +3,7 @@
 -- | A TAF is a sequence of forecast periods rather than a single set of
 -- | conditions, so the payload nests where a METAR is flat.
 module AviationWeather.Taf
-  ( ChangeType(..)
+  ( ChangeType
   , Extreme(..)
   , Forecast
   , Impact
@@ -47,10 +47,12 @@ data ChangeType
 
 derive instance Eq ChangeType
 derive instance Ord ChangeType
-derive instance Generic ChangeType _
 
+-- | Written out rather than derived through `Generic`: the constructors are
+-- | not exported, and a `Generic` instance hands them straight back. The
+-- | rendered name is what a caller can observe, so it is what `show` says.
 instance Show ChangeType where
-  show = genericShow
+  show = printChangeType
 
 printChangeType :: ChangeType -> String
 printChangeType = case _ of
