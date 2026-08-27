@@ -1,6 +1,5 @@
 module App.Log
   ( LogFn
-  , class LogM
   , LogSink
   , Logging
   , atLeast
@@ -42,35 +41,33 @@ type LogSink = Logger Effect Message
 -- | what else it may read.
 type Logging r = (logger :: LogSink | r)
 
--- | The capability of logging: read a sink out of the environment, and run it.
--- | An alias for the pair of constraints, since PureScript has no constraint
--- | synonyms; the single instance means it is implied by its own superclasses.
-class (MonadAsk (Record (Logging r)) m, MonadEffect m) <= LogM r m
-
-instance (MonadAsk (Record (Logging r)) m, MonadEffect m) => LogM r m
-
 -- | The shape of a logging action once its level is fixed.
 type LogFn m = TagSet -> String -> m Unit
 
-logAt :: ∀ r m. LogM r m => LogLevel -> LogFn m
+logAt
+  :: ∀ r m
+   . MonadAsk (Record (Logging r)) m
+  => MonadEffect m
+  => LogLevel
+  -> LogFn m
 logAt level tags message = do
   logger <- asks _.logger
   timestamp <- liftEffect now
   liftEffect $ Logger.log logger { level, timestamp, message, tags }
 
-trace :: ∀ r m. LogM r m => LogFn m
+trace :: ∀ r m. MonadAsk (Record (Logging r)) m => MonadEffect m => LogFn m
 trace = logAt Trace
 
-debug :: ∀ r m. LogM r m => LogFn m
+debug :: ∀ r m. MonadAsk (Record (Logging r)) m => MonadEffect m => LogFn m
 debug = logAt Debug
 
-info :: ∀ r m. LogM r m => LogFn m
+info :: ∀ r m. MonadAsk (Record (Logging r)) m => MonadEffect m => LogFn m
 info = logAt Info
 
-warn :: ∀ r m. LogM r m => LogFn m
+warn :: ∀ r m. MonadAsk (Record (Logging r)) m => MonadEffect m => LogFn m
 warn = logAt Warn
 
-error :: ∀ r m. LogM r m => LogFn m
+error :: ∀ r m. MonadAsk (Record (Logging r)) m => MonadEffect m => LogFn m
 error = logAt Error
 
 -- | Discards anything below `minimum`. Separate from the sink so that level

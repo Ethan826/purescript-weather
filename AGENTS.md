@@ -71,9 +71,13 @@ Two forces push the other way, and both are worth naming:
   appears only in the result — `mempty`, `pure`, `bottom`. That genuinely
   requires a class. It is also rare.
 - **Constraint sprawl.** `getMetars` carries two constraints today and will
-  carry more. If it gets uncomfortable, bundle them behind one domain-level
-  alias, the way [`App.Log.LogM`](src/App/Log.purs) does — a constraint synonym
-  standing in for a language feature PureScript lacks, not a new abstraction.
+  carry more. If it gets uncomfortable, a class with no methods and a single
+  instance implied by its own superclasses bundles them behind one name — a
+  constraint synonym standing in for a language feature PureScript lacks, not
+  a new abstraction. `App.Log` carried one, `LogM`, and it is gone: it shortened
+  six signatures inside the module that declared it, nothing else ever imported
+  it, and it read like exactly the effect class this section argues against.
+  Reach for the trick when the sprawl is real, not in anticipation of it.
 
 Codecs follow the same rule for the same reason.
 [`Data.Codec.Argonaut`](src/AviationWeather/Taf.purs) is value-level where
