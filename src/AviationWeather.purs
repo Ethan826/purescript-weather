@@ -12,7 +12,6 @@ import App.Env (AviationWeatherConfig)
 import App.Http (Http, HttpError(..))
 import App.Http as Http
 import App.Log (Logging)
-import Effect.Aff.Class (class MonadAff)
 import App.Log as Log
 import Aviation.Station (StationQuery(..), icaoId, stateCode)
 import AviationWeather.Metar (Metar, metarsCodec)
@@ -21,10 +20,11 @@ import AviationWeather.Url (metarUrl, printBoundingBox, tafUrl)
 import Control.Monad.Reader (class MonadAsk)
 import Data.Array as Array
 import Data.Array.NonEmpty as NonEmptyArray
-import Data.Either (Either(..))
+import Data.Either (Either(..), fromRight)
 import Data.Log.Tag (TagSet, intTag, tag)
 import Data.Maybe (Maybe)
 import Data.String as String
+import Effect.Aff.Class (class MonadAff)
 
 apiName :: String
 apiName = "AviationWeather"
@@ -48,11 +48,9 @@ getMetars
   -> m (Either HttpError (Array Metar))
 getMetars request = do
   url <- metarUrl request
-
   Log.debug (queryTags request.query) "requesting observations"
 
   result <- noContentAsEmpty <$> Http.getJson apiName metarsCodec url
-
   logCount "observations" result
 
   pure result
@@ -66,11 +64,9 @@ getTafs
   -> m (Either HttpError (Array Taf))
 getTafs request = do
   url <- tafUrl request
-
   Log.debug (queryTags request.query) "requesting forecasts"
 
   result <- noContentAsEmpty <$> Http.getJson apiName tafsCodec url
-
   logCount "forecasts" result
 
   pure result
@@ -91,9 +87,15 @@ logCount
   => String
   -> Either HttpError (Array a)
   -> m Unit
-logCount subject = case _ of
-  Left _ -> pure unit
-  Right reports -> Log.debug (intTag "count" (Array.length reports)) ("decoded " <> subject)
+logCount subject result =
+  result
+    # map (logReports subject)
+    # fromRight (pure unit)
+  where
+  logReports s reports =
+    Log.debug
+      (intTag "count" (Array.length reports))
+      ("decoded " <> s)
 
 -- | What was asked for, in the terms the request used rather than as a URL.
 queryTags :: StationQuery -> TagSet
