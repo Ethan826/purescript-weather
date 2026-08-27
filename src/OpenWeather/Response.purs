@@ -16,10 +16,10 @@ import Data.Array.NonEmpty as NonEmptyArray
 import Data.Codec.Argonaut (JsonCodec)
 import Data.Codec.Argonaut as CA
 import Data.Codec.Argonaut.Record as CAR
-import Data.DateTime (DateTime)
 import Data.Maybe (Maybe(..))
 import Data.Time.Duration (Seconds)
 import Geo.Coordinates (Coordinates, lat, lon, mkCoordinates)
+import Temporal.Instant (Instant)
 import Weather.Units (Kelvin, MetersPerSecond, kelvin, metersPerSecond, posixSeconds, secondsOffset)
 
 type CurrentWeather =
@@ -31,7 +31,7 @@ type CurrentWeather =
   , cloudiness :: Int
   , rain :: Maybe Precipitation
   , snow :: Maybe Precipitation
-  , observedAt :: DateTime
+  , observedAt :: Instant
   , sun :: Sun
   , timezoneOffset :: Seconds
   , cityId :: Int
@@ -69,8 +69,8 @@ type Precipitation =
 
 type Sun =
   { country :: Maybe String
-  , sunrise :: DateTime
-  , sunset :: DateTime
+  , sunrise :: Instant
+  , sunset :: Instant
   }
 
 -- | Total, because `conditions` is a `NonEmptyArray`.

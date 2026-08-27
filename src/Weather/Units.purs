@@ -49,13 +49,13 @@ import Prelude
 
 import Data.Codec.Argonaut (JsonCodec)
 import Data.Codec.Argonaut as CA
-import Data.DateTime (DateTime)
-import Data.DateTime.Instant (fromDateTime, instant, toDateTime, unInstant)
 import Data.Int as Int
 import Data.Maybe (Maybe(..))
 import Data.Newtype (class Newtype, unwrap, wrap)
 import Data.Number as Number
-import Data.Time.Duration (Milliseconds(..), Seconds(..))
+import Data.Time.Duration (Seconds(..))
+import Temporal.Instant (Instant)
+import Temporal.Instant as Instant
 
 -- | OpenWeather reports temperature in Kelvin unless `units` is passed on the
 -- | request. Wrapping it stops a Kelvin reading being rendered as °C or °F.
@@ -286,14 +286,14 @@ hectopascalsToInchesOfMercury (Hectopascals pressure) =
 
 -- | `dt`, `sunrise` and `sunset` are Unix timestamps in *seconds*, not the
 -- | milliseconds JavaScript uses.
-posixSeconds :: JsonCodec DateTime
-posixSeconds = CA.prismaticCodec "PosixSeconds" toDateTime' fromDateTime' CA.int
+posixSeconds :: JsonCodec Instant
+posixSeconds = CA.prismaticCodec "PosixSeconds" toInstant fromInstant CA.int
   where
-  toDateTime' seconds =
-    toDateTime <$> instant (Milliseconds (Int.toNumber seconds * 1000.0))
+  toInstant seconds =
+    Instant.fromEpochMilliseconds (Int.toNumber seconds * 1000.0)
 
-  fromDateTime' =
-    Int.round <<< (_ / 1000.0) <<< unwrap <<< unInstant <<< fromDateTime
+  fromInstant =
+    Int.round <<< (_ / 1000.0) <<< Instant.getEpochMilliseconds
 
 -- | `timezone` is a shift from UTC in seconds, which may be negative.
 secondsOffset :: JsonCodec Seconds

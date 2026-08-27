@@ -8,16 +8,14 @@ import Control.Monad.Error.Class (throwError)
 import Data.Argonaut.Core (stringify)
 import Data.Argonaut.Parser (jsonParser)
 import Data.Codec.Argonaut as CA
-import Data.Date (day, month, year)
-import Data.DateTime (date, time)
 import Data.Either (Either(..))
-import Data.Enum (fromEnum)
 import Data.Newtype (class Newtype, unwrap)
 import Data.Number (abs)
-import Data.Time (hour, minute, second)
 import Data.Time.Duration (Seconds(..))
 import Effect.Aff (Aff)
 import Effect.Exception (error)
+import Temporal.Instant as Instant
+import Temporal.ZonedDateTime as ZonedDateTime
 import Weather.Units (Celsius(..), Fahrenheit(..), Feet(..), Kelvin(..), Meters(..), celsiusToFahrenheit, celsiusToKelvin, display, fahrenheitToCelsius, fahrenheitToKelvin, feetToMeters, kelvin, kelvinToCelsius, kelvinToFahrenheit, metersToFeet, posixSeconds, secondsOffset)
 import Test.QuickCheck ((<?>))
 import Test.QuickCheck.Gen (choose)
@@ -177,12 +175,15 @@ spec = describe "Weather.Units" do
   describe "posixSeconds" do
     it "reads a timestamp as seconds rather than milliseconds" do
       observed <- decode posixSeconds "1787322588"
-      fromEnum (year (date observed)) `shouldEqual` 2026
-      fromEnum (month (date observed)) `shouldEqual` 8
-      fromEnum (day (date observed)) `shouldEqual` 21
-      fromEnum (hour (time observed)) `shouldEqual` 14
-      fromEnum (minute (time observed)) `shouldEqual` 29
-      fromEnum (second (time observed)) `shouldEqual` 48
+      -- Taken as milliseconds this lands in 1970, so the year carries the
+      -- assertion. UTC because that is the zone a Unix timestamp counts from.
+      let utc = Instant.toZonedDateTimeISO "UTC" observed
+      ZonedDateTime.getYear utc `shouldEqual` 2026
+      ZonedDateTime.getMonth utc `shouldEqual` 8
+      ZonedDateTime.getDay utc `shouldEqual` 21
+      ZonedDateTime.getHour utc `shouldEqual` 14
+      ZonedDateTime.getMinute utc `shouldEqual` 29
+      ZonedDateTime.getSecond utc `shouldEqual` 48
 
     it "encodes back to the timestamp it decoded" do
       observed <- decode posixSeconds "1787322588"
@@ -190,7 +191,8 @@ spec = describe "Weather.Units" do
 
     it "reads the epoch" do
       epoch <- decode posixSeconds "0"
-      fromEnum (year (date epoch)) `shouldEqual` 1970
+      ZonedDateTime.getYear (Instant.toZonedDateTimeISO "UTC" epoch)
+        `shouldEqual` 1970
       encoded posixSeconds epoch `shouldEqual` "0"
 
   describe "secondsOffset" do
