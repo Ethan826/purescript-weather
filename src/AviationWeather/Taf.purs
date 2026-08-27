@@ -11,6 +11,7 @@ module AviationWeather.Taf
   , SurfaceTemperature
   , Taf
   , WindShear
+  , nonBlank
   , printChangeType
   , printExtreme
   , printImpactVariable
@@ -28,6 +29,7 @@ import Data.Codec.Argonaut (JsonCodec)
 import Data.Codec.Argonaut as CA
 import Data.Codec.Argonaut.Record as CAR
 import Data.DateTime (DateTime)
+import Data.Filterable (maybeBool)
 import Data.Generic.Rep (class Generic)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Show.Generic (genericShow)
@@ -361,6 +363,4 @@ flagCodec = CA.prismaticCodec "Flag" (Just <<< (_ /= 0)) toInt CA.int
 -- | The API sends an empty string for a TAF with no remarks, and pads the ones
 -- | that have them with a leading space.
 nonBlank :: String -> Maybe String
-nonBlank raw =
-  let trimmed = String.trim raw
-  in if String.null trimmed then Nothing else Just trimmed
+nonBlank = maybeBool (not <<< String.null) <<< String.trim
