@@ -29,6 +29,7 @@ import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
+import Test.Clock (stopped)
 
 -- | What the stub itself keeps: the responses still to hand out, and a record
 -- | of what it was asked for.
@@ -87,6 +88,7 @@ runStub responses action = do
     , openWeatherBaseUrl: "https://weather.test/data/2.5/weather"
     , aviationWeatherBaseUrl: "https://aviation.test/api/data"
     , http: stubClient queued requested
+    , clock: stopped
     , logger: recordingLogger logged
     , requested
     , logged

@@ -9,6 +9,7 @@ module App.Env
 
 import Prelude
 
+import App.Clock (systemClock)
 import App.Http (Http, fetchClient)
 import App.Log (Logging, consoleLogger, logLevelFromString)
 import Data.Log.Level (LogLevel(..))
@@ -43,8 +44,8 @@ type AviationWeatherEnv r = { | AviationWeatherConfig r }
 -- |
 -- | Only the outermost of these can be the record — the rest have to stay open
 -- | rows for it to close over — so this reads as "an OpenWeather environment
--- | that also carries the AviationWeather configuration, an HTTP client and a
--- | logger".
+-- | that also carries the AviationWeather configuration, an HTTP client, a
+-- | clock and a logger".
 type Env = OpenWeatherEnv (AviationWeatherConfig (Http (Logging ())))
 
 loadEnv :: Effect Env
@@ -58,6 +59,7 @@ loadEnv = do
     , openWeatherBaseUrl
     , aviationWeatherBaseUrl
     , http: fetchClient
+    , clock: systemClock
     , logger
     }
 
