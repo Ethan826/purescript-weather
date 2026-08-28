@@ -16,6 +16,7 @@
   "scripts": {
     "build": "spago build",
     "test": "spago test",
+    "check:newlines": "./scripts/check-newlines.sh",
     "bundle": "./scripts/bundle.sh",
     "bundle:dce": "./scripts/bundle-dce.sh"
   },
