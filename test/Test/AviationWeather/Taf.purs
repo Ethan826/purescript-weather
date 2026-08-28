@@ -6,7 +6,7 @@ import Prelude
 
 import AviationWeather.Cloud (CloudCover(..))
 import AviationWeather.Conditions (Visibility(..), WindDirection(..))
-import AviationWeather.Taf (ChangeType(..), ImpactVariable(..), Taf, tafsCodec)
+import AviationWeather.Taf (ImpactVariable(..), Taf, printChangeType, tafsCodec)
 import Aviation.Station (icaoId)
 import Control.Monad.Error.Class (throwError)
 import Data.Argonaut.Core (Json)
@@ -70,8 +70,11 @@ spec = describe "AviationWeather.Taf.tafsCodec" do
 
     it "decodes the change types of the periods that have them" do
       taf <- only Fixtures.forecast
-      (_.change <$> Array.drop 1 taf.forecasts) `shouldEqual`
-        [ Just Temporary, Just FromTime, Just FromTime, Just FromTime ]
+      -- Named by what they render as: `ChangeType` is exported without its
+      -- constructors, so `printChangeType` is what a caller outside the
+      -- module can say about one.
+      (map printChangeType <<< _.change <$> Array.drop 1 taf.forecasts)
+        `shouldEqual` [ Just "TEMPO", Just "FM", Just "FM", Just "FM" ]
 
     it "reads 6+ as a lower bound on visibility" do
       taf <- only Fixtures.forecast
@@ -140,7 +143,7 @@ spec = describe "AviationWeather.Taf.tafsCodec" do
       case Array.index taf.forecasts 2 of
         Nothing -> fail "expected a becoming period"
         Just period -> do
-          period.change `shouldEqual` Just Becoming
+          map printChangeType period.change `shouldEqual` Just "BECMG"
           period.becomingBy `shouldSatisfy` (_ /= Nothing)
 
   describe "round-tripping" do

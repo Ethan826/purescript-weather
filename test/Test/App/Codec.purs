@@ -10,13 +10,11 @@ import Data.Argonaut.Parser (jsonParser)
 import Data.Codec.Argonaut (JsonCodec)
 import Data.Codec.Argonaut as CA
 import Data.Codec.Argonaut.Record as CAR
-import Data.Date (day, month, year)
-import Data.DateTime (date, time)
-import Data.Either (Either(..), isLeft)
-import Data.Enum (fromEnum)
+import Data.Either (Either(..), isLeft, isRight)
 import Data.Maybe (Maybe(..))
-import Data.Time (hour, millisecond, minute, second)
 import Effect.Aff (Aff)
+import Temporal.Instant as Instant
+import Temporal.ZonedDateTime as ZonedDateTime
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual, shouldSatisfy)
 
@@ -75,17 +73,21 @@ spec = describe "App.Codec" do
       case decoded of
         Left err -> fail ("expected a timestamp, got " <> err)
         Right moment -> do
-          fromEnum (year (date moment)) `shouldEqual` 2026
-          fromEnum (month (date moment)) `shouldEqual` 8
-          fromEnum (day (date moment)) `shouldEqual` 21
-          fromEnum (hour (time moment)) `shouldEqual` 22
-          fromEnum (minute (time moment)) `shouldEqual` 16
-          fromEnum (second (time moment)) `shouldEqual` 4
-          fromEnum (millisecond (time moment)) `shouldEqual` 720
+          -- An `Instant` has no components of its own. Reading one means
+          -- naming the zone to read it in, and UTC is what the API sends.
+          let utc = Instant.toZonedDateTimeISO "UTC" moment
+          ZonedDateTime.getYear utc `shouldEqual` 2026
+          ZonedDateTime.getMonth utc `shouldEqual` 8
+          ZonedDateTime.getDay utc `shouldEqual` 21
+          ZonedDateTime.getHour utc `shouldEqual` 22
+          ZonedDateTime.getMinute utc `shouldEqual` 16
+          ZonedDateTime.getSecond utc `shouldEqual` 4
+          ZonedDateTime.getMillisecond utc `shouldEqual` 720
 
     it "reads the form the OpenAPI document describes" do
       -- The document says `yyyy-mm-dd hh:mm:ss.sssZ`, with a space. The API
-      -- sends a T. Both are accepted rather than betting on which is current.
+      -- sends a T. ISO 8601 permits either and Temporal reads both, so no
+      -- separator has to be normalized before parsing.
       spaced <- decode timestamp """"2026-08-21 22:16:04.720Z""""
       tee <- decode timestamp """"2026-08-21T22:16:04.720Z""""
       spaced `shouldEqual` tee
@@ -94,15 +96,23 @@ spec = describe "App.Codec" do
       decoded <- decode timestamp """"yesterday""""
       decoded `shouldSatisfy` isLeft
 
-    it "rejects a timestamp with no milliseconds" do
+    it "reads a time falling on a whole second" do
+      -- The hand-rolled format this replaced demanded exactly three
+      -- fractional digits, so it rejected this — a decode failure waiting for
+      -- the first observation reported on an exact second.
       decoded <- decode timestamp """"2026-08-21T22:16:04Z""""
-      decoded `shouldSatisfy` isLeft
+      decoded `shouldSatisfy` isRight
 
-    it "round-trips through the form the API sends" do
-      case jsonParser """"2026-08-21T22:16:04.720Z"""" of
-        Left err -> fail ("could not parse: " <> err)
-        Right json -> case CA.decode timestamp json of
-          Left err -> fail ("could not decode: " <> CA.printJsonDecodeError err)
-          Right moment ->
-            stringify (CA.encode timestamp moment)
-              `shouldEqual` """"2026-08-21T22:16:04.720Z""""
+    it "re-encodes to the same instant rather than the same characters" do
+      -- Temporal drops trailing zeros from the fraction, so `.720` goes back
+      -- out as `.72`. Nothing here sends a timestamp — `HttpClient` only gets
+      -- — and the shorter form reads back as the instant it came from, which
+      -- is what the fixture round-trip tests compare.
+      decoded <- decode timestamp """"2026-08-21T22:16:04.720Z""""
+      case decoded of
+        Left err -> fail ("expected a timestamp, got " <> err)
+        Right moment -> do
+          let written = stringify (CA.encode timestamp moment)
+          written `shouldEqual` """"2026-08-21T22:16:04.72Z""""
+          again <- decode timestamp written
+          again `shouldEqual` Right moment

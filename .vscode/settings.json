@@ -1,3 +1,5 @@
 {
-  "cSpell.words": ["newtype"]
+  "cSpell.words": ["bimap", "newtype"],
+  "files.insertFinalNewline": true,
+  "purescript.buildCommand": "spago build --json-errors"
 }

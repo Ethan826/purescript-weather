@@ -20,10 +20,10 @@ import AviationWeather.Site (Site, fromSiteWire, icaoIdCodec, toSiteWire)
 import Data.Codec.Argonaut (JsonCodec)
 import Data.Codec.Argonaut as CA
 import Data.Codec.Argonaut.Record as CAR
-import Data.DateTime (DateTime)
 import Data.Generic.Rep (class Generic)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Show.Generic (genericShow)
+import Temporal.Instant (Instant)
 import Weather.Units (Celsius, Feet, Hectopascals, Inches, celsius, feet, hectopascals, inches, knots, meters, posixSeconds)
 
 -- | How the observation was encoded. `METAR` is the routine hourly report and
@@ -106,9 +106,9 @@ type TemperatureExtremes =
 
 type Metar =
   { site :: Site
-  , observedAt :: DateTime
-  , reportedAt :: Maybe DateTime
-  , receivedAt :: Maybe DateTime
+  , observedAt :: Instant
+  , reportedAt :: Maybe Instant
+  , receivedAt :: Maybe Instant
   , reportType :: MetarType
   , raw :: String
   , temperature :: Maybe Celsius

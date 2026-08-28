@@ -8,6 +8,7 @@ import App.Log (LogSink, atLeast, logLevelFromString, logLevelToString)
 import App.Log as Log
 import Control.Logger (Logger(..))
 import Control.Monad.Reader (runReaderT)
+import Data.JSDate as JSDate
 import Data.Log.Level (LogLevel(..))
 import Data.Log.Message (Message)
 import Data.Log.Tag (empty, tag)
@@ -15,6 +16,7 @@ import Data.Maybe (Maybe(..))
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Ref as Ref
+import Test.Clock (stopped, stoppedInstantMillis)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -32,28 +34,39 @@ spec = describe "App.Log" do
   describe "the Logging row" do
     it "logs through whatever logger the environment carries" do
       messages <- capture \logger ->
-        runReaderT (Log.warn (tag "status" "502") "request failed") { logger }
+        runReaderT (Log.warn (tag "status" "502") "request failed")
+          { logger, clock: stopped }
       map _.message messages `shouldEqual` [ "request failed" ]
       map (logLevelToString <<< _.level) messages `shouldEqual` [ "warn" ]
 
-    it "needs nothing in the environment but a logger" do
-      -- The record below has exactly one field. That it typechecks is the
-      -- assertion: Log.info asks for the Logging row and nothing else.
+    it "needs nothing in the environment but a logger and a clock" do
+      -- The record below has exactly two fields, which is the whole of the
+      -- Logging row. That it typechecks is the assertion: Log.info asks for
+      -- that row and for nothing else.
       messages <- capture \logger ->
-        runReaderT (Log.info empty "hello") { logger }
+        runReaderT (Log.info empty "hello") { logger, clock: stopped }
       map _.message messages `shouldEqual` [ "hello" ]
+
+    it "stamps the message with the instant the clock reported" do
+      -- An equality rather than a range, which is the whole point of taking
+      -- the clock from the environment: reading the machine's could only have
+      -- asserted that some time or other had passed.
+      messages <- capture \logger ->
+        runReaderT (Log.info empty "hello") { logger, clock: stopped }
+      map (JSDate.getTime <<< _.timestamp) messages
+        `shouldEqual` [ stoppedInstantMillis ]
 
   describe "atLeast" do
     it "keeps messages at or above the minimum" do
       messages <- capture \logger ->
         runReaderT (Log.warn empty "loud" *> Log.error empty "louder")
-          { logger: atLeast Warn logger }
+          { logger: atLeast Warn logger, clock: stopped }
       map _.message messages `shouldEqual` [ "loud", "louder" ]
 
     it "drops messages below the minimum" do
       messages <- capture \logger ->
         runReaderT (Log.debug empty "quiet" *> Log.info empty "also quiet")
-          { logger: atLeast Warn logger }
+          { logger: atLeast Warn logger, clock: stopped }
       map _.message messages `shouldEqual` []
 
   describe "logLevelFromString" do

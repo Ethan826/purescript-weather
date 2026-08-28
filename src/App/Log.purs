@@ -1,6 +1,5 @@
 module App.Log
   ( LogFn
-  , class LogM
   , LogSink
   , Logging
   , atLeast
@@ -16,10 +15,11 @@ module App.Log
 
 import Prelude
 
+import App.Clock (Clock(..))
 import Control.Logger (Logger(..), cfilter)
 import Control.Logger as Logger
 import Control.Monad.Reader (class MonadAsk, asks)
-import Data.JSDate (now)
+import Data.JSDate (JSDate, fromTime)
 import Data.Log.Formatter.Pretty (prettyFormatter)
 import Data.Log.Level (LogLevel(..))
 import Data.Log.Message (Message)
@@ -29,6 +29,8 @@ import Data.String as String
 import Effect (Effect)
 import Effect.Class (class MonadEffect, liftEffect)
 import Effect.Console as Console
+import Temporal.Instant (Instant)
+import Temporal.Instant as Instant
 
 -- | Where log messages end up.
 -- |
@@ -37,40 +39,47 @@ import Effect.Console as Console
 -- | ever needed.
 type LogSink = Logger Effect Message
 
--- | The slice of the environment a function needs in order to log. A signature
--- | carrying this row states that the function logs, and says nothing about
--- | what else it may read.
-type Logging r = (logger :: LogSink | r)
-
--- | The capability of logging: read a sink out of the environment, and run it.
--- | An alias for the pair of constraints, since PureScript has no constraint
--- | synonyms; the single instance means it is implied by its own superclasses.
-class (MonadAsk (Record (Logging r)) m, MonadEffect m) <= LogM r m
-
-instance (MonadAsk (Record (Logging r)) m, MonadEffect m) => LogM r m
+-- | The slice of the environment a function needs in order to log: somewhere
+-- | to send the message, and a clock to stamp it with. A signature carrying
+-- | this row states that the function logs, and says nothing about what else
+-- | it may read.
+type Logging r = (logger :: LogSink, clock :: Clock | r)
 
 -- | The shape of a logging action once its level is fixed.
 type LogFn m = TagSet -> String -> m Unit
 
-logAt :: ∀ r m. LogM r m => LogLevel -> LogFn m
+logAt
+  :: ∀ r m
+   . MonadAsk (Record (Logging r)) m
+  => MonadEffect m
+  => LogLevel
+  -> LogFn m
 logAt level tags message = do
   logger <- asks _.logger
-  timestamp <- liftEffect now
+  Clock { now } <- asks _.clock
+  timestamp <- liftEffect (toJSDate <$> now)
   liftEffect $ Logger.log logger { level, timestamp, message, tags }
 
-trace :: ∀ r m. LogM r m => LogFn m
+-- | `Data.Log.Message` fixes its timestamp as a `JSDate`, so the instant the
+-- | clock reports is converted at the sink rather than carried as one. Going
+-- | through epoch milliseconds drops the sub-millisecond precision Temporal
+-- | keeps, which no formatter here renders.
+toJSDate :: Instant -> JSDate
+toJSDate = fromTime <<< Instant.getEpochMilliseconds
+
+trace :: ∀ r m. MonadAsk (Record (Logging r)) m => MonadEffect m => LogFn m
 trace = logAt Trace
 
-debug :: ∀ r m. LogM r m => LogFn m
+debug :: ∀ r m. MonadAsk (Record (Logging r)) m => MonadEffect m => LogFn m
 debug = logAt Debug
 
-info :: ∀ r m. LogM r m => LogFn m
+info :: ∀ r m. MonadAsk (Record (Logging r)) m => MonadEffect m => LogFn m
 info = logAt Info
 
-warn :: ∀ r m. LogM r m => LogFn m
+warn :: ∀ r m. MonadAsk (Record (Logging r)) m => MonadEffect m => LogFn m
 warn = logAt Warn
 
-error :: ∀ r m. LogM r m => LogFn m
+error :: ∀ r m. MonadAsk (Record (Logging r)) m => MonadEffect m => LogFn m
 error = logAt Error
 
 -- | Discards anything below `minimum`. Separate from the sink so that level

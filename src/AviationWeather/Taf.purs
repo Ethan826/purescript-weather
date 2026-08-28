@@ -3,7 +3,7 @@
 -- | A TAF is a sequence of forecast periods rather than a single set of
 -- | conditions, so the payload nests where a METAR is flat.
 module AviationWeather.Taf
-  ( ChangeType(..)
+  ( ChangeType
   , Extreme(..)
   , Forecast
   , Impact
@@ -11,6 +11,7 @@ module AviationWeather.Taf
   , SurfaceTemperature
   , Taf
   , WindShear
+  , nonBlank
   , printChangeType
   , printExtreme
   , printImpactVariable
@@ -27,11 +28,12 @@ import AviationWeather.Site (Site, fromSiteWire, icaoIdCodec, toSiteWire)
 import Data.Codec.Argonaut (JsonCodec)
 import Data.Codec.Argonaut as CA
 import Data.Codec.Argonaut.Record as CAR
-import Data.DateTime (DateTime)
+import Data.Filterable (maybeBool)
 import Data.Generic.Rep (class Generic)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Show.Generic (genericShow)
 import Data.String as String
+import Temporal.Instant (Instant)
 import Weather.Units (Celsius, Feet, Hectopascals, Knots, celsius, feet, hectopascals, knots, meters, posixSeconds)
 
 -- | Why a period differs from the one before it: a permanent change from a
@@ -45,10 +47,12 @@ data ChangeType
 
 derive instance Eq ChangeType
 derive instance Ord ChangeType
-derive instance Generic ChangeType _
 
+-- | Written out rather than derived through `Generic`: the constructors are
+-- | not exported, and a `Generic` instance hands them straight back. The
+-- | rendered name is what a caller can observe, so it is what `show` says.
 instance Show ChangeType where
-  show = genericShow
+  show = printChangeType
 
 printChangeType :: ChangeType -> String
 printChangeType = case _ of
@@ -121,7 +125,7 @@ type Impact =
   }
 
 type SurfaceTemperature =
-  { validAt :: DateTime
+  { validAt :: Instant
   , temperature :: Celsius
   , extreme :: Extreme
   }
@@ -133,9 +137,9 @@ type WindShear =
   }
 
 type Forecast =
-  { from :: DateTime
-  , to :: DateTime
-  , becomingBy :: Maybe DateTime
+  { from :: Instant
+  , to :: Instant
+  , becomingBy :: Maybe Instant
   , change :: Maybe ChangeType
   , probability :: Maybe Int
   , wind :: Wind
@@ -152,11 +156,11 @@ type Forecast =
 
 type Taf =
   { site :: Site
-  , issuedAt :: DateTime
-  , bulletinAt :: Maybe DateTime
-  , receivedAt :: Maybe DateTime
-  , validFrom :: DateTime
-  , validTo :: DateTime
+  , issuedAt :: Instant
+  , bulletinAt :: Maybe Instant
+  , receivedAt :: Maybe Instant
+  , validFrom :: Instant
+  , validTo :: Instant
   , raw :: String
   , mostRecent :: Boolean
   , remarks :: Maybe String
@@ -361,6 +365,4 @@ flagCodec = CA.prismaticCodec "Flag" (Just <<< (_ /= 0)) toInt CA.int
 -- | The API sends an empty string for a TAF with no remarks, and pads the ones
 -- | that have them with a leading space.
 nonBlank :: String -> Maybe String
-nonBlank raw =
-  let trimmed = String.trim raw
-  in if String.null trimmed then Nothing else Just trimmed
+nonBlank = maybeBool (not <<< String.null) <<< String.trim
