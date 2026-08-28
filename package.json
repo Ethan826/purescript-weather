@@ -16,11 +16,14 @@
   "scripts": {
     "build": "spago build",
     "test": "spago test",
+    "check": "npm run check:format && npm run check:newlines",
+    "check:format": "purs-tidy check src test",
     "check:newlines": "./scripts/check-newlines.sh",
     "bundle": "./scripts/bundle.sh",
     "bundle:dce": "./scripts/bundle-dce.sh"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "purs-tidy": "0.11.1"
   }
 }
